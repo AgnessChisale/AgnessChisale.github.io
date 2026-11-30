@@ -1,0 +1,21 @@
+name: Rename portfolio to index
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace index.html with uploaded portfolio
+        run: |
+          git config user.name "AgnessChisale"
+          git config user.email "agnesschisale8@gmail.com"
+          rm -f index.html
+          git mv agness-chisale-gis-portfolio.html index.html
+          git commit -m "Replace index.html with updated GIS portfolio"
+          git push
