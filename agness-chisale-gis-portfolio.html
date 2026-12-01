@@ -713,6 +713,35 @@
     html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.6);border-color:rgba(28,43,33,.45);color:#1c2b21}
     @media (hover:hover) and (pointer:fine){.theme-toggle:hover{filter:brightness(1.12)}}
   }
+  /* Light theme fixes, last in the cascade. Two things stayed in their
+     dark colours when the theme is switched to light:
+     1. The top navigation links. They are cream text meant for the dark
+        hero, and the only light override for them lived inside the
+        phone media query, so on laptop/desktop the cream links sat on
+        the light hero background and could not be seen. They now turn
+        dark in light mode at every width, hover included, and the
+        hero credit line at the bottom of the landing page follows.
+     2. The What I Do section. Its panel, heading rule, route line,
+        dots, numbers and step text were all hard coded dark with no
+        light version at all, so the whole section stayed dark. It now
+        follows the light palette like the rest of the page: a soft
+        paper panel, dark ink text, and the dashed route in ochre so
+        it stays visible on the light ground. Dark mode is untouched:
+        every rule below is scoped to data-theme="light". */
+  html[data-theme="light"] nav.main a{color:#1c2b21}
+  @media (hover:hover) and (pointer:fine){html[data-theme="light"] nav.main a:hover{color:#234434;text-decoration-color:rgba(28,43,33,.55)}}
+  html[data-theme="light"] .brandwrap{color:#234434}
+  html[data-theme="light"] .hero-credit,html[data-theme="light"] .hero-credit a{color:rgba(28,43,33,.55)}
+  html[data-theme="light"] #what-i-do{background:#f1efe7;color:#1c2b21}
+  html[data-theme="light"] #what-i-do .sec-head{border-bottom-color:#1c2b21}
+  html[data-theme="light"] #what-i-do .sec-head h2{color:#1c2b21}
+  html[data-theme="light"] #what-i-do .sec-head .no{color:#b26e1e}
+  html[data-theme="light"] #what-i-do .route-line path{stroke:#b26e1e}
+  html[data-theme="light"] .route-dot{background:#f1efe7;border-color:#b26e1e}
+  html[data-theme="light"] .route-no{color:#1c2b21}
+  html[data-theme="light"] .route-step h3{color:#1c2b21}
+  html[data-theme="light"] .route-step p.route-text{color:#43544a}
+  @media (max-width:640px){html[data-theme="light"] #what-i-do .route-steps{border-left-color:rgba(178,110,30,.55)}}
 </style>
 </head>
 <body class="loading">
