@@ -44,6 +44,9 @@
   h1,h2,h3,.serif{font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.01em}
   a{color:var(--river)}
   button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2rem}
+  /* Taps must register on the first touch: no tap delay or double tap zoom
+     gesture standing between a phone tap and the link it hit. */
+  a,button,[role="button"]{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   .wrap{max-width:1120px;margin:0 auto;padding:0 22px}
   header.top{position:absolute;top:0;left:0;right:0;z-index:40;background:transparent;border:none}
   .top-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:28px 0 0}
@@ -56,7 +59,11 @@
   .ac-mark .ac-c::after{content:"";position:absolute;left:50%;top:50%;width:1.04em;height:1.04em;transform:translate(-50%,-53%);border:max(1px,.024em) solid currentColor;border-radius:50%;pointer-events:none;opacity:1}
   nav.main{display:flex;gap:6px 10px;flex-wrap:wrap;justify-content:flex-end}
   nav.main a{color:rgba(246,242,231,.92);text-decoration:none;font-size:.8rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;padding:8px 10px;min-height:36px;display:inline-flex;align-items:center}
-  nav.main a:hover{color:#fff;text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(246,242,231,.55)}
+  /* Hover styles only where a real hover exists. On touch screens iOS holds
+     the first tap as a hover when a :hover rule restyles the element, so the
+     link only fires on a second tap; gating hover to fine pointers keeps a
+     phone tap navigating on the first touch. */
+  @media (hover:hover) and (pointer:fine){nav.main a:hover{color:#fff;text-decoration:underline;text-underline-offset:6px;text-decoration-color:rgba(246,242,231,.55)}}
   body.loading{overflow:hidden}
   #intro{position:fixed;inset:0;z-index:9999;background:#0a1622;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;transition:opacity .65s ease,visibility .65s ease;overflow:hidden}
   #intro.done{opacity:0;visibility:hidden;pointer-events:none}
@@ -98,6 +105,9 @@
   .hero .cta-row{position:relative;z-index:5}
   .hero a.btn{border-color:rgba(246,242,231,.55);pointer-events:auto;position:relative;z-index:5;cursor:pointer}
   .hero-map-reveal{pointer-events:none !important}
+  /* The reveal lens is a cursor effect. A phone has no cursor, so it never
+     renders on touch devices and can never sit over the cover buttons. */
+  @media (hover:none),(pointer:coarse){.hero-map-reveal{display:none !important}}
   .hero a.btn.primary{background:#f3efe3;color:#212e2f;border-color:#f3efe3}
   .hero a.btn.ghost{background:transparent;color:#f3efe3}
   .hero-eyebrow{font-size:.8rem;letter-spacing:.24em;text-transform:uppercase;color:var(--ochre);font-weight:700;margin:0 0 24px}
@@ -117,7 +127,7 @@
   .btn.primary{background:var(--forest);color:#f5f2e8}
   @media (prefers-color-scheme: dark){.btn.primary{color:#101713}}
   .btn.ghost{background:transparent;color:var(--ink)}
-  .btn:hover{filter:brightness(1.07)}
+  @media (hover:hover) and (pointer:fine){.btn:hover{filter:brightness(1.07)}}
   @media (prefers-reduced-motion: reduce){
     .intro-inner{animation:none}
     .intro-bar i{animation-duration:.15s}
@@ -210,9 +220,32 @@
   .interlude-full .interlude-small{color:rgba(236,233,221,.84);max-width:46rem}
   .interlude-full .interlude-small a{color:#f3efe3;text-decoration:underline;text-underline-offset:3px}
   .contact-panel p{color:var(--ink-soft);line-height:1.75;margin:0 0 28px;max-width:34rem}
-  .contact-panel .foot-links a{color:var(--ink)}
+  .contact-panel .foot-links a{color:var(--ink);position:relative;z-index:5;cursor:pointer;pointer-events:auto}
   .contact-panel .foot-links a.solid{background:var(--forest);color:#f5f2e8;border-color:var(--forest)}
   @media (prefers-color-scheme: dark){.contact-panel .foot-links a.solid{color:#101713}}
+  /* Email panel: a bare mailto link does nothing where no mail app is set
+     as default, and inside the sketch preview, so Email me opens this
+     panel instead. It shows the address, copies it, and offers Gmail and
+     Outlook compose pages that work in any browser. */
+  .email-panel{position:fixed;inset:0;z-index:900;display:flex;align-items:center;justify-content:center;padding:20px}
+  .email-panel[hidden]{display:none}
+  .email-panel-backdrop{position:absolute;inset:0;background:rgba(10,18,13,.62)}
+  .email-panel-card{position:relative;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);width:100%;max-width:26rem;padding:30px 28px 26px;max-height:calc(100vh - 40px);overflow-y:auto}
+  .email-panel-card h2{font-size:1.45rem;margin:0 36px 6px 0;line-height:1.2}
+  .email-panel-addr{font-size:1.08rem;font-weight:600;margin:0 0 4px;overflow-wrap:anywhere}
+  .email-panel-addr a{color:var(--river)}
+  .email-panel-sub{color:var(--ink-soft);font-size:.95rem;line-height:1.6;margin:0 0 20px}
+  .email-panel-close{position:absolute;top:12px;right:12px;width:40px;height:40px;min-height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;background:transparent;border:1px solid var(--line);border-radius:50%;color:var(--ink);cursor:pointer;font:inherit}
+  .email-panel-close svg{width:16px;height:16px;display:block}
+  .email-panel-actions{display:flex;flex-direction:column;gap:10px}
+  .email-act{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:12px 20px;border-radius:999px;border:1px solid var(--forest);background:transparent;color:var(--ink);text-decoration:none;font-weight:600;font-size:1rem;font-family:inherit;cursor:pointer;width:100%}
+  .email-act.primary{background:var(--forest);color:#f5f2e8}
+  @media (prefers-color-scheme: dark){.email-act.primary{color:#101713}}
+  html[data-theme="dark"] .email-act.primary{color:#101713}
+  html[data-theme="light"] .email-act.primary{color:#f5f2e8}
+  @media (hover:hover) and (pointer:fine){.email-act:hover{filter:brightness(1.07)}.email-panel-close:hover{filter:brightness(1.07)}}
+  .email-panel-note{margin:16px 0 0;min-height:1.5em;font-size:.95rem;color:var(--river);font-weight:600}
+  body.email-panel-open{overflow:hidden}
   .foot-note-bar .foot-note{margin-top:0;padding-top:28px;padding-bottom:28px;border-top:none}
   @media (max-width:860px){.work-standalone{margin-top:68px}}
   @media (max-width:640px){
@@ -279,8 +312,8 @@
   .work-row .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:4px}
   .work-row .tags span{font-size:.8rem;line-height:1.4;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:4px 12px}
   .work-row-link{flex:none;align-self:flex-start;display:inline-flex;align-items:center;min-height:44px;padding:10px 20px;border:1px solid var(--forest);border-radius:999px;color:var(--ink);text-decoration:none;font-weight:600;font-size:.95rem;white-space:nowrap}
-  .work-row-link:hover{background:var(--forest);color:#f5f2e8}
-  @media (prefers-color-scheme: dark){.work-row-link:hover{color:#101713}}
+  @media (hover:hover) and (pointer:fine){.work-row-link:hover{background:var(--forest);color:#f5f2e8}
+  @media (prefers-color-scheme: dark){.work-row-link:hover{color:#101713}}}
   .hidden{display:none !important}
   .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
   /* Tools wheel: category on the left, pivot dot in the middle, skills spinning on the right */
@@ -461,7 +494,7 @@
     nav.main{display:none}
     nav.main.is-open{display:flex;position:absolute;top:calc(100% + 10px);right:0;width:min(224px,calc(100vw - 32px));flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:2px;background:#101713;border:1px solid rgba(246,242,231,.28);border-radius:14px;padding:10px;box-shadow:0 16px 36px rgba(0,0,0,.45);z-index:60}
     nav.main a{padding:10px 12px;font-size:.78rem;letter-spacing:.14em;min-height:42px;justify-content:flex-start;border-radius:8px;color:#f6f2e7}
-    nav.main a:hover{background:rgba(246,242,231,.1);text-decoration:none}
+    @media (hover:hover) and (pointer:fine){nav.main a:hover{background:rgba(246,242,231,.1);text-decoration:none}}
     /* Hero on phone: tighter top space and buttons that always fit the screen */
     .hero{--r:105px;padding-top:104px;padding-bottom:56px}
     .hero-eyebrow{margin-bottom:16px}
@@ -479,6 +512,236 @@
     .foot-links a{width:100%;max-width:100%;justify-content:center;white-space:normal;text-align:center}
     .work-row-link{white-space:normal}
   }
+  /* Phone redesign, Mary-Esther inspired: everything in this block is
+     phone only. Desktop layout, wording and links are unchanged. The
+     theme toggle and the mobile only hero pieces stay hidden on desktop. */
+  .theme-toggle{display:none}
+  .hero-tagline-mobile{display:block;font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:clamp(1.9rem,4.2vw,3rem);line-height:1.25;font-weight:700;letter-spacing:-.01em;color:#f6f2e7;margin:0 0 16px;max-width:44rem}
+  .hero-tagline-mobile em{font-style:normal;color:#e0a458}
+  .lede-mobile{display:none}
+  .btn-linkedin-mobile{display:none}
+  .tools-scroller-mobile{display:none}
+  .theme-toggle .icon-moon{display:none}
+  html[data-theme="light"] .theme-toggle .icon-sun{display:none}
+  html[data-theme="light"] .theme-toggle .icon-moon{display:block}
+  html[data-theme="light"]{--paper:#faf9f5;--paper-2:#f1efe7;--ink:#1c2b21;--ink-soft:#43544a;--line:#d9d5c7;--forest:#234434;--river:#2f6f5e;--ochre:#b26e1e;--card:#ffffff;--shadow:0 10px 30px rgba(28,43,33,.08)}
+  html[data-theme="dark"]{--paper:#101713;--paper-2:#17211a;--ink:#ece9dd;--ink-soft:#b9c2b4;--line:#2e3d33;--forest:#9fc5ab;--river:#7fc0ab;--ochre:#e0a458;--card:#16201a;--shadow:0 10px 30px rgba(0,0,0,.35)}
+  html[data-theme="light"] .hero{background:#e9e5d8;color:#1c2b21}
+  html[data-theme="light"] .hero h1.name{color:#1c2b21}
+  html[data-theme="light"] .hero .hero-tagline-mobile{color:#1c2b21}
+  html[data-theme="light"] .hero p.hero-eyebrow{color:#2f6f5e}
+  html[data-theme="light"] .hero .hero-specialties{color:#43544a}
+  html[data-theme="light"] .hero p.lede{color:#43544a}
+  html[data-theme="light"] .hero p.meta-line{color:#43544a}
+  html[data-theme="light"] .hero p.meta-line strong{color:#1c2b21}
+  html[data-theme="light"] .hero p.meta-line .uni{color:#43544a}
+  html[data-theme="light"] .hero a.btn.primary{background:#234434;color:#f5f2e8;border-color:#234434}
+  html[data-theme="light"] .hero a.btn.ghost{background:transparent;color:#1c2b21;border-color:#234434}
+  html[data-theme="light"] .ac-logo{color:#234434}
+  @media (max-width:640px){
+    /* Top bar: AC on the left, a sun toggle and a 3 lines button on the
+       right, like Mary-Esther Anele. No Menu word anywhere. */
+    .theme-toggle{display:inline-flex;align-items:center;justify-content:center;margin-left:auto;flex:none;width:42px;height:42px;min-height:42px;padding:0;background:rgba(16,23,19,.45);border:1px solid rgba(246,242,231,.55);border-radius:11px;color:#f6f2e7;cursor:pointer}
+    .theme-toggle svg{width:19px;height:19px;display:block}
+    .nav-toggle{gap:0;margin-left:0;width:42px;height:42px;min-height:42px;padding:0;justify-content:center;border-radius:11px}
+    html[data-theme="light"] .theme-toggle,html[data-theme="light"] .nav-toggle{background:rgba(255,255,255,.6);border-color:rgba(28,43,33,.45);color:#1c2b21}
+    html[data-theme="light"] .nav-toggle-bars span{background:#1c2b21}
+    html[data-theme="light"] nav.main.is-open{background:#faf9f5;border-color:#d9d5c7}
+    html[data-theme="light"] nav.main a{color:#1c2b21}
+    /* Hero: Mary-Esther calm. No round map at all on phone, smaller and
+       calmer type, a short tagline that the paragraph does not repeat,
+       then See what I do with View my LinkedIn below it. */
+    .hero-map,.hero-credit{display:none !important}
+    .hero{padding-top:92px;padding-bottom:42px}
+    .hero-eyebrow{font-size:.68rem;letter-spacing:.2em;margin-bottom:12px}
+    h1.name{font-size:1.5rem;line-height:1.15;margin-bottom:10px;white-space:normal}
+    .hero-specialties{font-size:.66rem;letter-spacing:.2em;line-height:1.9;margin-bottom:18px}
+    .hero-tagline-mobile{display:block;font-family:"Playfair Display",Georgia,"Times New Roman",serif;font-size:1.66rem;line-height:1.3;font-weight:700;letter-spacing:-.01em;color:#f6f2e7;margin:0 0 14px;max-width:19rem}
+    .hero-tagline-mobile em{font-style:normal;color:#e0a458}
+    .lede-desktop{display:none}
+    .lede-mobile{display:block;font-size:.99rem;line-height:1.68;margin:0 0 18px;color:rgba(243,239,227,.86);max-width:21rem}
+    html[data-theme="light"] .lede-mobile{color:#43544a}
+    .meta-line{font-size:.9rem;margin-bottom:24px}
+    /* Only the ArcGIS button rests on phone. Email me stays in the
+       cover buttons: it was hidden here before, which is why tapping
+       Email me on the landing page did nothing on a phone. */
+    .cta-row .btn-arcgis{display:none !important}
+    .btn-linkedin-mobile{display:inline-flex !important}
+    /* Tools on phone: the wheel rests, and the tools scroll from left to
+       right in one calm moving row. The wheel text stays available to
+       screen readers through its sr only copy. */
+    .wheel-stage .wheel-cat,.wheel-stage .wheel-pivot,.wheel-stage .wheel-viewport{display:none}
+    .wheel-stage{margin-top:0;padding:0}
+    .tools-scroller-mobile{display:block;overflow:hidden;margin-top:18px;-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)}
+    .tools-marquee{display:flex;gap:10px;width:max-content;animation:toolsScroll 38s linear infinite}
+    .tools-marquee span{flex:none;display:inline-flex;align-items:center;padding:9px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-size:.88rem;line-height:1.3;white-space:nowrap;box-shadow:var(--shadow)}
+    @keyframes toolsScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+    /* Industries on phone: side by side in two columns, smaller cards
+       with more breathing room around them, never stacked. */
+    .ind-layout{gap:12px}
+    .ind-route-col{display:none}
+    .ind-layout .ind-grid{grid-template-columns:1fr 1fr;gap:14px}
+    .ind-layout .ind-card{height:178px;border-radius:18px}
+    .ind-layout .ind-card .ind-text{left:12px;right:12px;bottom:12px}
+    .ind-layout .ind-card .ind-name{font-size:.78rem;line-height:1.3;margin-bottom:3px}
+    .ind-layout .ind-card .ind-sub{font-size:.71rem;line-height:1.4}
+    #industries{padding-left:calc(50vw - 50% + 4px);padding-right:calc(50vw - 50% + 4px)}
+    /* About on phone: words full width, At a glance becomes tiles. */
+    .fact-box{padding:18px 16px}
+    .fact-box ul{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .fact-box li{border:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:12px;padding:12px;background:var(--paper-2);font-size:.92rem}
+    .fact-box li:nth-child(4){order:1}
+    .fact-box li:nth-child(2){order:2;grid-column:1/-1}
+    .fact-box li:nth-child(3){order:3;grid-column:1/-1}
+    /* Certifications on phone: shorter cards, still two to a row. */
+    .cert-card{height:126px}
+    .cert-front{padding:10px}
+    .cert-name{font-size:.83rem;line-height:1.35}
+    /* Work history on phone: one job per row, stacked full width. */
+    .wh-stage{flex-direction:column;align-items:center;gap:6px}
+    .wh-slide{width:100%;max-width:24rem;padding:10px 4px 2px}
+    .wh-logo{width:104px;height:104px}
+    .wh-org-name{font-size:1.02rem}
+    /* Calmer, tighter gaps between sections on phone. */
+    .bend{margin-top:24px}
+    .hero + .bend{margin-top:22px}
+    #industries{padding-bottom:52px}
+  }
+  @media (max-width:640px) and (prefers-reduced-motion: reduce){
+    .tools-marquee{animation:none}
+    .tools-scroller-mobile{overflow-x:auto}
+  }
+  /* Phone fixes, last in the cascade so they win on phones only and
+     desktop is untouched.
+     Fix 1: What I Do stacks in one column, with the dashed route
+     running vertically down the left side. The wide desktop route
+     SVG across the top is never shown on a phone.
+     Fix 2: calmer, tighter spacing throughout the phone page,
+     applied consistently to every section and interlude, not just
+     one or two places. */
+  @media (max-width:640px){
+    /* Fix 1: What I Do, one column, route down the side */
+    #what-i-do{margin-top:18px;padding-top:32px;padding-bottom:36px}
+    #what-i-do .route-wrap{margin-top:10px}
+    #what-i-do .route-line{display:none !important}
+    #what-i-do .route-steps{display:flex;flex-direction:column;grid-template-columns:1fr !important;gap:24px;border-left:1.5px dashed rgba(236,233,221,.55);padding-left:26px;margin-left:7px}
+    #what-i-do .route-step,#what-i-do .route-step.step-1,#what-i-do .route-step.step-2,#what-i-do .route-step.step-3{position:relative;margin:0 !important;justify-self:auto;align-self:stretch;max-width:none;width:100%}
+    #what-i-do .route-dot{position:absolute;left:-34px;top:5px;width:14px;height:14px;margin:0}
+    #what-i-do .route-no{font-size:2.1rem;margin-bottom:6px}
+    #what-i-do .route-step h3{margin-bottom:8px;font-size:1.22rem}
+    #what-i-do .route-step p.route-text{font-size:.97rem;line-height:1.6}
+    /* Fix 2: tighter, calmer gaps everywhere on phone */
+    section{padding:26px 0 6px}
+    .sec-head{padding-bottom:10px;margin-bottom:10px}
+    .sec-intro{margin:12px 0 10px}
+    .bend{margin-top:16px;padding:6px 0 4px;min-height:0}
+    .hero + .bend{margin-top:14px}
+    .bend + section{padding-top:6px}
+    .bend + section#what-i-do{margin-top:8px}
+    .bend-smooth{min-height:0}
+    .bend-tools{min-height:0}
+    .bend-mid{min-height:64px}
+    .bend-words{padding-top:4px;padding-bottom:6px}
+    .tools-scroller-mobile{margin-top:10px}
+    #industries{margin-top:18px;padding-top:30px;padding-bottom:30px}
+    .ind-layout{margin-top:14px}
+    .ind-credit{margin-top:10px}
+    .work-standalone{margin-top:22px}
+    .filters{margin:12px 0 14px}
+    .work-list{gap:12px}
+    .work-row{padding:20px 18px;gap:14px}
+    .about-grid{margin-top:14px;gap:16px}
+    .about-grid p{margin-bottom:14px}
+    .about-gallery{margin:4px 0 14px}
+    .certs-block{margin-top:22px}
+    .certs-hint{margin-bottom:10px}
+    .cert-grid{gap:10px}
+    .wh-block{margin-top:22px}
+    .wh-block h3{margin-bottom:10px}
+    .wh-dots{margin-top:14px}
+    .interlude-full{margin-top:18px;padding:24px 20px}
+    .contact-panel p{margin-bottom:16px}
+    footer{margin-top:28px}
+    .foot-in{padding:30px 0 26px}
+    .foot-note{margin-top:20px}
+    .foot-note-bar .foot-note{padding-top:16px;padding-bottom:16px}
+  }
+  /* Requested fixes, last in the cascade: a narrower, calmer hero that
+     never stretches edge to edge, the LinkedIn cover button visible on
+     desktop as well as phone, and Work history as a horizontal swipe
+     row on phone. Tools I Use is deliberately untouched here. */
+  .hero-content{max-width:52rem}
+  h1.name{white-space:normal;max-width:36rem;font-size:clamp(1.95rem,5vw,3.55rem)}
+  .hero-eyebrow{font-size:.72rem;letter-spacing:.18em}
+  .hero-specialties{font-size:.82rem;letter-spacing:.2em}
+  @media (min-width:641px){
+    .btn-linkedin-mobile{display:inline-flex !important}
+  }
+  @media (max-width:640px){
+    /* Hero: generous side margins and a narrower text column, with the
+       title, name and specialties in small letters, Mary-Esther style. */
+    .hero{padding-left:calc(50vw - 50% + 22px);padding-right:calc(50vw - 50% + 22px);padding-top:88px}
+    .hero-content{max-width:19rem}
+    .hero-eyebrow{font-size:.6rem;letter-spacing:.16em;line-height:1.7;max-width:15.5rem;margin-bottom:10px}
+    h1.name{font-size:1.32rem;line-height:1.25;letter-spacing:.01em;max-width:15rem;margin-bottom:12px}
+    .hero-specialties{font-size:.6rem;letter-spacing:.15em;line-height:1.85;max-width:15.5rem;margin-bottom:16px}
+    .hero-tagline-mobile{font-size:1.38rem;line-height:1.32;max-width:16rem}
+    .lede-mobile{font-size:.92rem;line-height:1.65;max-width:17rem}
+    .meta-line{font-size:.84rem;max-width:17rem}
+    .cta-row{max-width:17.5rem}
+    /* Work history on phone: one job at a time in a horizontal row,
+       swiped left and right, instead of stacking vertically. Every
+       slide stays in the row; the desktop pair display is unchanged. */
+    .wh-stage{flex-direction:row;flex-wrap:nowrap;justify-content:flex-start;align-items:stretch;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding:4px 4px 14px;scroll-padding-left:4px;max-width:none}
+    .wh-slide{display:flex !important;flex:0 0 84%;width:auto;max-width:19rem;scroll-snap-align:center;padding:10px 4px 2px;animation:none}
+    .wh-slide.is-active .wh-logo{animation:none}
+    .wh-stage::-webkit-scrollbar{height:6px}
+    .wh-stage::-webkit-scrollbar-thumb{background:var(--line);border-radius:999px}
+    .wh-stage::-webkit-scrollbar-track{background:transparent}
+    .wh-dots{margin-top:8px}
+  }
+  /* Desktop light/dark toggle: the same sun toggle as on phone, now also
+     shown on laptop/desktop, sitting right next to the AC logo on the
+     left of the top bar. Same size, same rounded square, same colours,
+     same sun/moon swap and same click behaviour (the existing
+     #themeToggle handler). margin-right:auto keeps it beside the logo
+     while the nav links stay on the right. Phone is untouched: below
+     641px the earlier phone rules still own this button. */
+  @media (min-width:641px){
+    .theme-toggle{display:inline-flex;align-items:center;justify-content:center;flex:none;width:42px;height:42px;min-height:42px;padding:0;margin-left:0;margin-right:auto;background:rgba(16,23,19,.45);border:1px solid rgba(246,242,231,.55);border-radius:11px;color:#f6f2e7;cursor:pointer}
+    .theme-toggle svg{width:19px;height:19px;display:block}
+    html[data-theme="light"] .theme-toggle{background:rgba(255,255,255,.6);border-color:rgba(28,43,33,.45);color:#1c2b21}
+    @media (hover:hover) and (pointer:fine){.theme-toggle:hover{filter:brightness(1.12)}}
+  }
+  /* Light theme fixes, last in the cascade. Two things stayed in their
+     dark colours when the theme is switched to light:
+     1. The top navigation links. They are cream text meant for the dark
+        hero, and the only light override for them lived inside the
+        phone media query, so on laptop/desktop the cream links sat on
+        the light hero background and could not be seen. They now turn
+        dark in light mode at every width, hover included, and the
+        hero credit line at the bottom of the landing page follows.
+     2. The What I Do section. Its panel, heading rule, route line,
+        dots, numbers and step text were all hard coded dark with no
+        light version at all, so the whole section stayed dark. It now
+        follows the light palette like the rest of the page: a soft
+        paper panel, dark ink text, and the dashed route in ochre so
+        it stays visible on the light ground. Dark mode is untouched:
+        every rule below is scoped to data-theme="light". */
+  html[data-theme="light"] nav.main a{color:#1c2b21}
+  @media (hover:hover) and (pointer:fine){html[data-theme="light"] nav.main a:hover{color:#234434;text-decoration-color:rgba(28,43,33,.55)}}
+  html[data-theme="light"] .brandwrap{color:#234434}
+  html[data-theme="light"] .hero-credit,html[data-theme="light"] .hero-credit a{color:rgba(28,43,33,.55)}
+  html[data-theme="light"] #what-i-do{background:#f1efe7;color:#1c2b21}
+  html[data-theme="light"] #what-i-do .sec-head{border-bottom-color:#1c2b21}
+  html[data-theme="light"] #what-i-do .sec-head h2{color:#1c2b21}
+  html[data-theme="light"] #what-i-do .sec-head .no{color:#b26e1e}
+  html[data-theme="light"] #what-i-do .route-line path{stroke:#b26e1e}
+  html[data-theme="light"] .route-dot{background:#f1efe7;border-color:#b26e1e}
+  html[data-theme="light"] .route-no{color:#1c2b21}
+  html[data-theme="light"] .route-step h3{color:#1c2b21}
+  html[data-theme="light"] .route-step p.route-text{color:#43544a}
+  @media (max-width:640px){html[data-theme="light"] #what-i-do .route-steps{border-left-color:rgba(178,110,30,.55)}}
 </style>
 </head>
 <body class="loading">
@@ -501,7 +764,8 @@
     <a class="brandwrap" href="#top" aria-label="Agness Chisale home">
       <span class="ac-logo ac-mark" aria-hidden="true"><span class="ac-letters"><span class="ac-a">A</span><span class="ac-c">C</span></span></span>
     </a>
-    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mainNav"><span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span><span class="nav-toggle-label">Menu</span></button>
+    <button class="theme-toggle" id="themeToggle" type="button" aria-label="Switch between light and dark mode"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5 5l1.7 1.7M17.3 17.3L19 19M19 5l-1.7 1.7M6.7 17.3L5 19"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13.2A8.2 8.2 0 1 1 10.8 4 6.6 6.6 0 0 0 20 13.2z"/></svg></button>
+    <button class="nav-toggle" id="navToggle" type="button" aria-expanded="false" aria-controls="mainNav" aria-label="Open menu"><span class="nav-toggle-bars" aria-hidden="true"><span></span><span></span><span></span></span></button>
     <nav class="main" id="mainNav" aria-label="Sections">
       <a href="#tools">Tools</a>
       <a href="#industries">Industries</a>
@@ -528,12 +792,15 @@
       <p class="hero-eyebrow">Environmental and Geospatial Analyst</p>
       <h1 class="name">Agness Chisale</h1>
       <p class="hero-specialties">GIS Analysis <i>·</i> Remote Sensing <i>·</i> Cartography</p>
-      <p class="lede">I turn messy field data, records and imagery into clean spatial data and clear maps, so environmental decisions can be made with confidence.</p>
+      <p class="hero-tagline-mobile">I turn messy data into products teams can act on.</p>
+      <p class="lede lede-desktop">I use GIS and remote sensing for my work in environmental management, from assessing land and water to planning, monitoring change, and supporting climate work, wherever land, water, infrastructure and communities meet.</p>
+      <p class="lede-mobile">I use GIS and remote sensing for my work in environmental management, from assessing land and water to planning, monitoring change, and supporting climate work, wherever land, water, infrastructure and communities meet.</p>
       <p class="meta-line"><strong>BSc Environmental Management</strong><span class="uni">University of Malawi</span><strong>Master of Geomatics for Environmental Management</strong><span class="uni">University of British Columbia</span></p>
       <div class="cta-row">
-        <a class="btn primary" href="#what-i-do">See what I do</a>
-        <a class="btn ghost" href="https://arcg.is/0OazK9" target="_blank" rel="noopener">Open my ArcGIS portfolio ↗</a>
-        <a class="btn ghost" href="mailto:agnesschisale8@gmail.com" aria-label="Email Agness Chisale at agnesschisale8@gmail.com">Email me</a>
+        <a class="btn primary" href="#work">My Work</a>
+        <a class="btn ghost btn-linkedin-mobile" href="https://www.linkedin.com/in/agness-chisale/" target="_blank" rel="noopener">View my LinkedIn</a>
+        <a class="btn ghost btn-arcgis" href="https://arcg.is/0OazK9" target="_blank" rel="noopener">Open my ArcGIS portfolio ↗</a>
+        <a class="btn ghost btn-email" href="mailto:agnesschisale8@gmail.com" data-email-open aria-label="Email Agness Chisale at agnesschisale8@gmail.com">Email me</a>
       </div>
     </div>
   </div>
@@ -585,6 +852,12 @@
           <p>Geodatabase and dataset management, QA/QC, data integration and ETL, FME, ModelBuilder, data cleaning, Excel, field data collection, GitHub.</p>
           <h3>Web GIS and Visualisation</h3>
           <p>StoryMaps, Experience Builder, dashboards, Power BI, Tableau.</p>
+        </div>
+      </div>
+      <div class="tools-scroller-mobile" aria-hidden="true">
+        <div class="tools-marquee">
+          <span>ArcGIS Pro</span><span>ArcGIS Online</span><span>QGIS</span><span>ArcGIS Field Maps</span><span>Survey123</span><span>Google Earth Engine</span><span>LiDAR processing</span><span>UAV photogrammetry</span><span>Python</span><span>R</span><span>SQL</span><span>PostGIS</span><span>FME</span><span>ModelBuilder</span><span>StoryMaps</span><span>Experience Builder</span><span>Dashboards</span><span>Power BI</span><span>Tableau</span><span>Excel</span><span>GitHub</span>
+          <span>ArcGIS Pro</span><span>ArcGIS Online</span><span>QGIS</span><span>ArcGIS Field Maps</span><span>Survey123</span><span>Google Earth Engine</span><span>LiDAR processing</span><span>UAV photogrammetry</span><span>Python</span><span>R</span><span>SQL</span><span>PostGIS</span><span>FME</span><span>ModelBuilder</span><span>StoryMaps</span><span>Experience Builder</span><span>Dashboards</span><span>Power BI</span><span>Tableau</span><span>Excel</span><span>GitHub</span>
         </div>
       </div>
     </section>
@@ -1122,7 +1395,7 @@
   <section id="contact" class="contact-panel">
       <div class="sec-head"><span class="no">§ 06</span><h2>Contact</h2></div>
       <div class="foot-links">
-        <a class="solid" href="mailto:agnesschisale8@gmail.com">Email me</a>
+        <a class="solid" id="contactEmailBtn" href="mailto:agnesschisale8@gmail.com" data-email-open aria-haspopup="dialog" aria-label="Email Agness Chisale at agnesschisale8@gmail.com">Email me</a>
         <a href="https://www.linkedin.com/in/agness-chisale/" target="_blank" rel="noopener">View my LinkedIn</a>
       </div>
     </section>
@@ -1135,6 +1408,23 @@
   </div>
 </footer>
 
+<div class="email-panel" id="emailPanel" hidden role="dialog" aria-modal="true" aria-labelledby="emailPanelTitle">
+  <div class="email-panel-backdrop" data-email-close></div>
+  <div class="email-panel-card">
+    <button type="button" class="email-panel-close" data-email-close aria-label="Close email options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+    <h2 id="emailPanelTitle">Email Agness</h2>
+    <p class="email-panel-addr"><a href="mailto:agnesschisale8@gmail.com">agnesschisale8@gmail.com</a></p>
+    <p class="email-panel-sub">Write to Agness in your browser, copy the address, or use your own mail app.</p>
+    <div class="email-panel-actions">
+      <a class="email-act primary" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=agnesschisale8@gmail.com" target="_blank" rel="noopener">Write in Gmail</a>
+      <a class="email-act" href="https://outlook.live.com/mail/0/deeplink/compose?to=agnesschisale8@gmail.com" target="_blank" rel="noopener">Write in Outlook</a>
+      <button type="button" class="email-act" id="emailCopyBtn">Copy email address</button>
+      <a class="email-act" href="mailto:agnesschisale8@gmail.com">Use my mail app</a>
+    </div>
+    <p class="email-panel-note" id="emailCopyNote" role="status" aria-live="polite"></p>
+  </div>
+</div>
+
 <script>
   (function(){
     var toggle = document.getElementById('navToggle');
@@ -1143,7 +1433,7 @@
     function setOpen(open){
       nav.classList.toggle('is-open', open);
       toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      toggle.querySelector('.nav-toggle-label').textContent = open ? 'Close' : 'Menu';
+      toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
     }
     toggle.addEventListener('click', function(){
       setOpen(!nav.classList.contains('is-open'));
@@ -1176,6 +1466,7 @@
     }
     if (intro){
       intro.addEventListener('click', dismissIntro);
+      intro.addEventListener('pointerdown', dismissIntro);
       window.setTimeout(dismissIntro, reduced ? 250 : 2250);
       window.setTimeout(dismissIntro, 4000);
     } else {
@@ -1269,6 +1560,10 @@
       hideLens();
     }
     function setTarget(e){
+      /* Touch never drives the lens: a tap on a cover button must stay a
+         plain tap on that link, with no lens painted over it and no stuck
+         hover state left behind on the hero. */
+      if (e.pointerType && e.pointerType !== 'mouse') return;
       if (!rect) cacheRect();
       var wasHovering = hovering;
       tx = e.clientX - rect.left;
@@ -1413,6 +1708,9 @@
     }
     function tick(){
       if (!inView || document.hidden) return;
+      /* On phone the jobs sit in one horizontal swipe row, so the
+         automatic pair display must not reorder them. */
+      if (window.innerWidth <= 640) return;
       idx = (idx + 1) % slides.length;
       show(idx);
     }
@@ -1423,7 +1721,104 @@
       io.observe(stage);
     }
     show(0);
+    /* On phone, keep the dots in step with the horizontal swipe. */
+    var whScrollTick = false;
+    stage.addEventListener('scroll', function(){
+      if (window.innerWidth > 640 || whScrollTick) return;
+      whScrollTick = true;
+      window.requestAnimationFrame(function(){
+        whScrollTick = false;
+        var step = (slides[0].offsetWidth || stage.clientWidth) + 14;
+        var n = Math.round(stage.scrollLeft / step);
+        if (n < 0) n = 0;
+        if (n >= slides.length) n = slides.length - 1;
+        dots.forEach(function(d, i){ d.classList.toggle('is-on', i === n); });
+      });
+    }, { passive: true });
     window.setInterval(tick, HOLD);
+  })();
+  (function(){
+    var btn = document.getElementById('themeToggle');
+    if (!btn) return;
+    function current(){
+      var t = document.documentElement.getAttribute('data-theme');
+      if (t === 'light' || t === 'dark') return t;
+      return (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    }
+    btn.addEventListener('click', function(){
+      var next = current() === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      btn.setAttribute('aria-label', next === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+    });
+  })();
+  (function(){
+    /* Email me: a bare mailto link silently does nothing when no mail app
+       is set as the default handler, and inside the sketch preview, so the
+       buttons open a panel instead: Gmail and Outlook compose pages that
+       work in any browser, a copy button, the address shown in full, and
+       the mail app link kept as one of the choices. Without JavaScript the
+       buttons stay plain mailto links. This covers every Email me button
+       the same way: the one on the landing page cover and the one in the
+       Contact section (#contactEmailBtn). The click is caught by one
+       delegated listener on the document, so the Contact button opens the
+       panel on the first tap on phone and laptop alike, with no per button
+       binding that can be missed. */
+    var ADDRESS = 'agnesschisale8@gmail.com';
+    var panel = document.getElementById('emailPanel');
+    var note = document.getElementById('emailCopyNote');
+    var copyBtn = document.getElementById('emailCopyBtn');
+    if (!panel) return;
+    var lastFocus = null;
+    function openPanel(from){
+      lastFocus = from || document.activeElement;
+      note.textContent = '';
+      panel.hidden = false;
+      document.body.classList.add('email-panel-open');
+      var closeBtn = panel.querySelector('.email-panel-close');
+      if (closeBtn) closeBtn.focus();
+    }
+    function closePanel(){
+      panel.hidden = true;
+      document.body.classList.remove('email-panel-open');
+      if (lastFocus && lastFocus.focus) lastFocus.focus();
+    }
+    document.addEventListener('click', function(e){
+      var t = (e.target && e.target.closest) ? e.target.closest('[data-email-open]') : null;
+      if (!t) return;
+      e.preventDefault();
+      openPanel(t);
+    });
+    Array.prototype.slice.call(panel.querySelectorAll('[data-email-close]')).forEach(function(el){
+      el.addEventListener('click', closePanel);
+    });
+    document.addEventListener('keydown', function(e){
+      if (e.key === 'Escape' && !panel.hidden) closePanel();
+    });
+    function copied(){
+      note.textContent = 'Copied: ' + ADDRESS;
+    }
+    function copyFallback(){
+      var ta = document.createElement('textarea');
+      ta.value = ADDRESS;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, ADDRESS.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) copied();
+      else note.textContent = 'Copy this address: ' + ADDRESS;
+    }
+    if (copyBtn) copyBtn.addEventListener('click', function(){
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(ADDRESS).then(copied, copyFallback);
+      } else {
+        copyFallback();
+      }
+    });
   })();
 </script>
 </body>
